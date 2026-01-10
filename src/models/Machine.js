@@ -64,15 +64,20 @@ class Machine {
       machine_name,
       machine_type,
       production_line,
-      total_runtime_hours
+      total_runtime_hours,
+      current_state,
+      is_operational,
     } = machineData;
+
+    const resolvedState = current_state || 'OK';
+    const resolvedOperational = typeof is_operational === 'boolean' ? is_operational : (resolvedState === 'Active' || resolvedState === 'OK');
 
     const result = await pool.query(
       `INSERT INTO machines 
        (machine_code, machine_name, machine_type, production_line, total_runtime_hours, current_state, is_operational)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
-      [machine_code, machine_name, machine_type, production_line, total_runtime_hours || 0, 'OK', true]
+      [machine_code, machine_name, machine_type, production_line, total_runtime_hours || 0, resolvedState, resolvedOperational]
     );
     return result.rows[0];
   }
@@ -80,7 +85,9 @@ class Machine {
   // Update machine
   static async update(machineId, updates) {
     const {
+      machine_code,
       machine_name,
+      machine_type,
       current_state,
       is_operational,
       total_runtime_hours
@@ -88,14 +95,16 @@ class Machine {
 
     const result = await pool.query(
       `UPDATE machines 
-       SET machine_name = COALESCE($1, machine_name),
-           current_state = COALESCE($2, current_state),
-           is_operational = COALESCE($3, is_operational),
-           total_runtime_hours = COALESCE($4, total_runtime_hours),
+       SET machine_code = COALESCE($1, machine_code),
+           machine_name = COALESCE($2, machine_name),
+           machine_type = COALESCE($3, machine_type),
+           current_state = COALESCE($4, current_state),
+           is_operational = COALESCE($5, is_operational),
+           total_runtime_hours = COALESCE($6, total_runtime_hours),
            updated_at = CURRENT_TIMESTAMP
-       WHERE machine_id = $5
+       WHERE machine_id = $7
        RETURNING *`,
-      [machine_name, current_state, is_operational, total_runtime_hours, machineId]
+      [machine_code ?? null, machine_name ?? null, machine_type ?? null, current_state ?? null, is_operational ?? null, total_runtime_hours ?? null, machineId]
     );
     return result.rows[0];
   }

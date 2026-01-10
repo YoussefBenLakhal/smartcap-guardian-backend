@@ -60,6 +60,14 @@ const handleDatabaseError = (error) => {
       return new ValidationError(`Required field missing: ${error.column}`);
     
     default:
+      // Check for table not found errors
+      if (error.message && error.message.includes('does not exist')) {
+        return new ApiError(
+          'Database table does not exist. Please restart the server to initialize the database.',
+          HTTP_STATUS.INTERNAL_SERVER_ERROR,
+          { originalError: error.message, hint: 'The database tables need to be created. Restart the backend server.' }
+        );
+      }
       return new ApiError('Database error', HTTP_STATUS.INTERNAL_SERVER_ERROR, error.message);
   }
 };

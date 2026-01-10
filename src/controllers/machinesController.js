@@ -1,7 +1,7 @@
 const Machine = require('../models/Machine');
 const { sendSuccess, sendCreated, sendError } = require('../utils/response');
 const { HTTP_STATUS } = require('../utils/constants');
-const { NotFoundError, ValidationError, handleDatabaseError } = require('../utils/errors');
+const { NotFoundError, ValidationError, ConflictError, handleDatabaseError } = require('../utils/errors');
 const { generateMachineSummary, formatMachineResponse } = require('../utils/helpers');
 
 exports.getAllMachines = async (req, res, next) => {
